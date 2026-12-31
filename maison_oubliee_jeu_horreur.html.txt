@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Maison Oubliée — Jeu d'horreur</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#29213a 0,#100f18 55%,#07070b 100%);color:#eee;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:min(760px,100%);text-align:center}
+h1{font-size:clamp(2rem,7vw,3.7rem);letter-spacing:3px;color:#e8d8d8;text-shadow:0 0 18px #a52b45;margin:8px 0}
+.subtitle{color:#b8aab8;margin:0 0 20px;font-family:system-ui,sans-serif}
+.card{background:rgba(20,18,27,.92);border:1px solid #58404d;border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 15px 60px #000}
+.scene{min-height:190px;border-radius:14px;background:linear-gradient(140deg,#292231,#111018);border:1px solid #443746;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:22px;margin-bottom:18px}
+.emoji{font-size:64px;filter:drop-shadow(0 0 15px #a52b45)}
+#story{font-size:1.12rem;line-height:1.6;max-width:590px;margin:12px auto 0}
+#choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{font:600 1rem system-ui,sans-serif;color:#f7eeee;background:#542b3b;border:1px solid #a45a70;border-radius:10px;padding:12px 18px;cursor:pointer}
+button:hover{background:#77384e}
+button:focus-visible{outline:3px solid #f2c5d0;outline-offset:3px}
+#status{font: .9rem system-ui,sans-serif;color:#c9b8c3;margin:16px 0 0}
+.note{font: .85rem system-ui,sans-serif;color:#a99ca8;margin-top:18px}
+.hidden{display:none}
+input{font:1rem system-ui,sans-serif;padding:12px;border-radius:9px;border:1px solid #a45a70;background:#16131c;color:white;width:150px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div style="font-size:2rem">🕯️</div>
+  <h1>LA MAISON OUBLIÉE</h1>
+  <p class="subtitle">Une aventure mystérieuse… oses-tu entrer ?</p>
+  <section class="card">
+    <div class="scene">
+      <div class="emoji" id="emoji">🏚️</div>
+      <p id="story">La pluie tombe fort. Tu découvres une vieille maison au bout d'un chemin. La porte s'ouvre toute seule… Une petite lumière brille à l'intérieur.</p>
+    </div>
+    <div id="choices">
+      <button id="begin">Entrer dans la maison</button>
+    </div>
+    <div id="puzzle" class="hidden">
+      <p id="puzzleText"></p>
+      <input id="answer" aria-label="Ta réponse" placeholder="Ta réponse" autocomplete="off">
+      <button id="submit">Valider</button>
+    </div>
+    <p id="status">Objectif : résoudre les énigmes et trouver la sortie.</p>
+    <p class="note">Jeu de suspense fictif — sans scènes graphiques.</p>
+  </section>
+</main>
+<script>
+const story=document.getElementById('story'), emoji=document.getElementById('emoji');
+const choices=document.getElementById('choices'), puzzle=document.getElementById('puzzle');
+const puzzleText=document.getElementById('puzzleText'), answer=document.getElementById('answer');
+const status=document.getElementById('status');
+let stage=0, keys=0;
+function show(text,icon,buttons){story.textContent=text;emoji.textContent=icon;choices.innerHTML='';puzzle.classList.add('hidden');buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;choices.appendChild(b)});}
+function riddle(question,correct,onWin){choices.innerHTML='';puzzle.classList.remove('hidden');puzzleText.textContent=question;answer.value='';answer.focus();document.getElementById('submit').onclick=()=>{if(answer.value.trim().toLowerCase()===correct){puzzle.classList.add('hidden');onWin()}else{status.textContent='Ce n’est pas la bonne réponse… Essaie encore.'}};answer.onkeydown=e=>{if(e.key==='Enter')document.getElementById('submit').click()}}
+document.getElementById('begin').onclick=()=>hall();
+function hall(){stage=1;show('La porte claque derrière toi. Dans le couloir, une horloge arrêtée indique minuit. Trois portes se trouvent devant toi.', '🕰️',[['Aller à gauche',library],['Monter l’escalier',stairs],['Ouvrir la porte de droite',kitchen]]);status.textContent='Explore la maison et trouve trois indices.'}
+function library(){show('Tu entres dans une bibliothèque. Un livre est posé à l’envers. À l’intérieur, un message : « Je grandis quand on me nourrit, mais je meurs quand on me donne à boire. »','📚',[['Résoudre l’énigme',()=>riddle('Que suis-je ?','feu',()=>{keys++;status.textContent='Indice trouvé : 1/3.';hall()})],['Retourner au couloir',hall]])}
+function stairs(){show('À l’étage, le plancher craque. Une vieille boîte est posée près de la fenêtre. Elle porte le nombre 3 + 4.','🗝️',[['Ouvrir la boîte',()=>riddle('Combien font 3 + 4 ?','7',()=>{keys++;status.textContent='Indice trouvé : '+keys+'/3.';hall()})],['Redescendre',hall]])}
+function kitchen(){show('La cuisine est froide. Sur la table, trois bougies sont allumées. Tu remarques un papier : « Je possède des aiguilles mais je ne sais pas coudre. »','🕯️',[['Résoudre l’énigme',()=>riddle('Qu’est-ce que c’est ?','horloge',()=>{keys++;status.textContent='Indice trouvé : '+keys+'/3.';hall()})],['Retourner au couloir',hall]])}
+const oldHall=hall;
+function hall(){show('La porte claque derrière toi. Dans le couloir, une horloge arrêtée indique minuit. Trois portes se trouvent devant toi.', '🕰️',[['Bibliothèque',library],['Escalier',stairs],['Cuisine',kitchen],['Chercher la sortie',exitDoor]]);status.textContent='Indices trouvés : '+keys+'/3.'}
+function exitDoor(){if(keys<3){show('La porte de sortie est verrouillée. Il te manque encore des indices. Écoute bien les mystères de la maison…','🚪',[['Retourner explorer',hall]])}else{show('Tu as résolu les trois énigmes. La serrure s’ouvre lentement. Tu sors enfin dans l’air frais du matin. Tu as réussi !','🌅',[['Rejouer',()=>{keys=0;hall()}]]);status.textContent='BRAVO ! Tu as échappé à la Maison Oubliée.'}}
+</script>
+</body>
+</html>
